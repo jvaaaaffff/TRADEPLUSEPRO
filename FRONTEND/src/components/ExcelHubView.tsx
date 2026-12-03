@@ -16,6 +16,8 @@ import {
   Users,
   ArrowRight,
   PieChart,
+  Loader2,
+  FileText,
 } from 'lucide-react';
 import type {
   CategorySegment,
@@ -25,10 +27,11 @@ import type {
   ParsedSheetRaw,
   UploadDedupStats,
 } from '../types/trade';
+import { downloadSampleExcelTemplate } from '../utils/excelParser';
 import {
-  downloadSampleExcelTemplate,
-  parseExcelFile,
-} from '../utils/excelParser';
+  ACCEPTED_DOCUMENT_EXTENSIONS,
+  parseAnyDocumentFile,
+} from '../utils/documentParser';
 
 interface ExcelHubViewProps {
   clients: ClientRecord[];
@@ -86,16 +89,22 @@ export const ExcelHubView: React.FC<ExcelHubViewProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadMode, setUploadMode] = useState<'merge' | 'replace'>('merge');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isParsing, setIsParsing] = useState(false);
   const [segmentTab, setSegmentTab] = useState<'country' | 'category'>('country');
   const [showMapper, setShowMapper] = useState(false);
 
   const handleFileProcess = async (file: File) => {
     setErrorMsg(null);
+    setIsParsing(true);
     try {
-      const parsed = await parseExcelFile(file);
+      const parsed = await parseAnyDocumentFile(file);
       onSheetParsed(parsed, file, clients.length > 0 ? uploadMode : 'replace');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to read this spreadsheet.');
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to read this file format.'
+      );
+    } finally {
+      setIsParsing(false);
     }
   };
 
@@ -149,14 +158,14 @@ export const ExcelHubView: React.FC<ExcelHubViewProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="font-display text-2xl font-bold text-slate-900">
-              Upload Excel &amp; Country Percentage Breakdown
+              Upload Any File (Excel, PDF, Word) &amp; Country %
             </h2>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">
-              <Database className="w-3 h-3" /> IndexedDB Saved
+              <Database className="w-3 h-3" /> Saved
             </span>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Upload your Excel sheet to merge duplicates, save Country-wise &amp; Category-wise, and view exact client percentage by country.
+          <p className="text-sm text-slate-600 mt-1">
+            Upload <strong>Excel, PDF, Word (.docx), CSV, TXT, or JSON</strong> — we extract buyers, merge duplicates, and calculate Country % automatically.
           </p>
         </div>
 
@@ -254,8 +263,8 @@ export const ExcelHubView: React.FC<ExcelHubViewProps> = ({
           <input
             ref={fileInputRef}
             type="file"
-            aria-label="Upload buyer Excel or CSV file"
-            accept=".xlsx,.xls,.csv"
+            aria-label="Upload buyer Excel, PDF, Word, CSV, TXT, or JSON file"
+            accept={ACCEPTED_DOCUMENT_EXTENSIONS}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
@@ -266,22 +275,44 @@ export const ExcelHubView: React.FC<ExcelHubViewProps> = ({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 text-center sm:text-left">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white flex items-center justify-center shadow-md shrink-0">
-                <UploadCloud className="w-7 h-7" />
+                {isParsing ? (
+                  <Loader2 className="w-7 h-7 animate-spin" />
+                ) : (
+                  <UploadCloud className="w-7 h-7" />
+                )}
               </div>
               <div>
                 <p className="font-display font-bold text-base text-slate-900">
-                  {fileName
+                  {isParsing
+                    ? 'Analyzing document & extracting buyers...'
+                    : fileName
                     ? `Database: ${fileName} (${clients.length.toLocaleString()} unique buyers saved)`
-                    : 'Drop your Import-Export Excel sheet here, or click to browse'}
+                    : 'Drop Excel, PDF, Word (.docx), CSV, TXT, or JSON here'}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Supports `.xlsx`, `.xls`, `.csv` • Duplicate buyer names &amp; emails merge automatically into one profile!
+                <p className="text-xs text-slate-600 mt-1">
+                  Auto-detects tables &amp; emails, extracts Country &amp; Company, and merges duplicates into one buyer!
                 </p>
+                <div className="mt-2 flex flex-wrap justify-center sm:justify-start gap-1.5">
+                  {[
+                    'Excel (.xlsx / .xls / .ods)',
+                    'PDF (.pdf)',
+                    'Word (.docx / .doc)',
+                    'CSV / TXT / RTF / JSON',
+                  ].map((fmt) => (
+                    <span
+                      key={fmt}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-slate-700"
+                    >
+                      <FileText className="w-2.5 h-2.5 text-indigo-600" aria-hidden="true" />
+                      {fmt}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
 
             <span className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0 hover:bg-slate-800 transition-colors">
-              Upload Excel File
+              {isParsing ? 'Reading File...' : 'Choose Any File'}
             </span>
           </div>
         </div>
@@ -291,7 +322,7 @@ export const ExcelHubView: React.FC<ExcelHubViewProps> = ({
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                Processed <strong>{uploadStats.rawRows.toLocaleString()}</strong> Excel rows →{' '}
+                Processed <strong>{uploadStats.rawRows.toLocaleString()}</strong> rows →{' '}
                 <strong>{uploadStats.mergedDuplicates.toLocaleString()}</strong> duplicates merged →{' '}
                 <strong>{uploadStats.uniqueClients.toLocaleString()}</strong> unique buyers stored!
               </span>

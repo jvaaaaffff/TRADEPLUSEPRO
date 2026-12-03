@@ -107,6 +107,23 @@ export function resolveCountryMeta(rawCountry: string): CountryMeta {
   };
 }
 
+const COUNTRY_KEYS_BY_LENGTH = Object.keys(COUNTRY_LOOKUP).sort(
+  (a, b) => b.length - a.length
+);
+
+export function detectCountryInText(text: string): string | null {
+  const lower = text.toLowerCase();
+  for (const key of COUNTRY_KEYS_BY_LENGTH) {
+    // Avoid false-positives on 2-letter codes unless bounded cleanly
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+    if (regex.test(lower)) {
+      return COUNTRY_LOOKUP[key].canonical;
+    }
+  }
+  return null;
+}
+
 export function segmentClientsByCountry(clients: ClientRecord[]): CountrySegment[] {
   const grouped = new Map<string, ClientRecord[]>();
 

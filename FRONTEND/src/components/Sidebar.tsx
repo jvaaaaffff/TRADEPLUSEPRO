@@ -54,9 +54,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'excel-hub',
-      label: 'Upload Excel & %',
+      label: 'Upload Files & %',
       shortLabel: 'Upload',
-      subtitle: 'Upload & country % share',
+      subtitle: 'Excel, PDF, Word & % share',
       icon: <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />,
       mobileIcon: <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />,
       badge: totalCountries > 0 ? `${totalCountries} 🌍` : undefined,

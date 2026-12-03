@@ -10,7 +10,7 @@ Modern React + TypeScript + Tailwind CSS v4 + HTML5 application engineered for h
 ## Pages & Features
 
 1. **Trade Dashboard (`Trade Dashboard`)** — Overview KPIs, **Buyer Response Rate %**, country distribution bars, and clickable campaign history with 1-click **Reuse This Campaign**.
-2. **Upload Excel & Country Percentage (`Upload Excel & %`)** — Drag & drop `.xlsx`, `.xls`, or `.csv`, smart duplicate merging, **IndexedDB** storage for 1,000–50,000+ buyers, and **Country-Wise / Category-Wise %** breakdown.
+2. **Upload Any File & Country Percentage (`Upload Files & %`)** — Drag & drop **Excel (`.xlsx`, `.xls`, `.ods`), PDF (`.pdf`), Word (`.docx`, `.doc`), `.csv`, `.txt`, `.rtf`, or `.json`**, smart duplicate merging, **IndexedDB** storage for 1,000–50,000+ buyers, and **Country-Wise / Category-Wise %** breakdown.
 3. **Buyers Data & Live Editor (`Buyers Data`)** — Dedicated buyer workspace with mobile cards / desktop spreadsheet, sorting, pagination (`25 / 50 / 100 / 250`), inline editing, bulk cleanup, WhatsApp links, and `.xlsx` export.
 4. **1,000+ Safe Wave Mail Composer (`1-Click Mail Blast`)** — Safe wave splitting (`50 / 100 / 250`), skip-already-mailed protection, custom templates, smart personalization tags, and Pause/Resume dispatch tracking.
 5. **Connected Gmail-Style Inbox (`Connected Inbox`)** — Connect via **Live Google Gmail OAuth 2.0** or **Demo Sync**, calculate overall and country-wise response rates, and reply inline.
