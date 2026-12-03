@@ -43,6 +43,16 @@ export function createApp() {
   });
   app.use('/api', limiter);
 
+  app.get('/', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'tradepulse-backend',
+      message: 'TradePulse PRO Backend API is live.',
+      health: '/api/health',
+      mongodb: getDbStatus(),
+    });
+  });
+
   app.get('/api/health', (_req, res) => {
     const db = getDbStatus();
     res.json({

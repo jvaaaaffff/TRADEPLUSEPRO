@@ -68,6 +68,11 @@ describe('TradePulse Backend Utilities & HTTP Contracts', () => {
   it('responds cleanly on /api/health, 404 routes, and DB-disconnected guard', async () => {
     const app = createApp();
 
+    const rootRes = await request(app).get('/');
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.body.ok).toBe(true);
+    expect(rootRes.body.health).toBe('/api/health');
+
     const healthRes = await request(app).get('/api/health');
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.ok).toBe(true);
