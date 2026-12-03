@@ -11,7 +11,7 @@ export async function connectDatabase(): Promise<boolean> {
   try {
     mongoose.set('strictQuery', true);
     await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 3000,
+      serverSelectionTimeoutMS: 10000,
     });
     lastConnectionError = null;
     const hostInfo = mongoose.connection.host || 'localhost';
